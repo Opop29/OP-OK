@@ -99,22 +99,5 @@
         }
     </style>
 </head>
-<body>
-    <div class="member-card">
-        <span class="badge">ROOM MEMBER</span>
-        <h1>JOINED SESSION</h1>
-        <div class="room-code" id="roomCode">--</div>
-        <p>You've joined the karaoke room.<br>Wait for the admin to start the session.</p>
-        <div class="controls">
-            <button class="btn-primary">READY TO SING</button>
-            <button class="btn-secondary">LEAVE ROOM</button>
-        </div>
-    </div>
-
-    <script>
-        const params = new URLSearchParams(window.location.search);
-        const roomCode = params.get('room');
-        document.getElementById('roomCode').textContent = roomCode;
-    </script>
-</body>
+<body><script>location.replace('/page/controller.html'+location.search);</script></body>
 </html>

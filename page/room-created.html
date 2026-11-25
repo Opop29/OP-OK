@@ -131,33 +131,6 @@
         }
     </style>
 </head>
-<body>
-    <div class="bg-beams">
-        <div class="beam" style="--a: 0deg"></div>
-        <div class="beam" style="--a: 60deg"></div>
-        <div class="beam" style="--a: 120deg"></div>
-        <div class="beam" style="--a: 180deg"></div>
-        <div class="beam" style="--a: 240deg"></div>
-        <div class="beam" style="--a: 300deg"></div>
-    </div>
-
-    <div class="qr-card">
-        <h1>ROOM CREATED</h1>
-        <div class="room-code" id="roomCode">--</div>
-        <p class="instruction">Scan the QR code with your phone to join</p>
-        <div class="qr-container">
-            <img id="qrImage" src="" alt="QR Code">
-        </div>
-        <p class="hint">First person to join becomes the room admin</p>
-    </div>
-
-    <script>
-        const params = new URLSearchParams(window.location.search);
-        const roomCode = params.get('room');
-        document.getElementById('roomCode').textContent = roomCode;
-        document.getElementById('qrImage').src =
-            'https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=' +
-            encodeURIComponent(window.location.origin + '/page/join.html?room=' + roomCode);
-    </script>
+<body><script>location.replace('/page/lounge.html'+location.search);</script>
 </body>
 </html>

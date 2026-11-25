@@ -6,69 +6,145 @@
     <title>Room Admin - OP-OK</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { height: 100%; overflow-x: hidden; }
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: #050505;
+        html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+        #bgVideo {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            filter: brightness(0.35) saturate(1.2);
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(10,10,15,0.4) 0%, rgba(5,5,5,0.85) 100%);
+            z-index: 0;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 10;
+            background: rgba(10, 10, 15, 0.35);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ff00ff, #00f2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .song-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .song-now {
+            font-size: 1.6rem;
+            font-weight: 900;
             color: #fff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
+        }
+
+        .song-next {
+            font-size: 0.95rem;
+            color: rgba(255, 0, 255, 0.8);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .admin-badge {
+            font-size: 0.8rem;
+            padding: 6px 14px;
+            background: rgba(0, 242, 255, 0.15);
+            border: 1px solid rgba(0, 242, 255, 0.4);
+            border-radius: 20px;
+            color: #00f2ff;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 20px;
+            padding-top: 90px;
+            padding: 90px 20px 40px 20px;
         }
-        .admin-card {
-            background: rgba(10, 10, 15, 0.7);
+
+        .now-playing-card {
+            background: rgba(10, 10, 15, 0.6);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(0, 242, 255, 0.3);
             border-radius: 24px;
             padding: 40px;
             box-shadow: 0 0 60px rgba(0, 242, 255, 0.2);
-            max-width: 500px;
+            max-width: 600px;
             width: 100%;
         }
-        h1 {
-            font-size: clamp(2rem, 5vw, 3rem);
-            font-weight: 900;
-            margin-bottom: 16px;
-            color: #00f2ff;
-            text-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
-        }
-        .badge {
-            display: inline-block;
-            padding: 6px 16px;
-            background: rgba(0, 242, 255, 0.15);
-            border: 1px solid rgba(0, 242, 255, 0.4);
-            border-radius: 20px;
-            color: #00f2ff;
+
+        .status-label {
             font-size: 0.85rem;
-            font-weight: 700;
-            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 3px;
             text-transform: uppercase;
-            margin-bottom: 30px;
-        }
-        .room-code {
-            font-size: 2.5rem;
+            margin-bottom: 24px;
             font-weight: 800;
-            letter-spacing: 8px;
+        }
+
+        .current-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
             color: #fff;
-            margin: 20px 0;
-            font-family: 'Courier New', monospace;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
         }
-        p {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 1.1rem;
-            margin-bottom: 30px;
-            line-height: 1.6;
+
+        .current-artist {
+            font-size: 1.4rem;
+            color: #ff00ff;
+            margin-bottom: 32px;
+            font-weight: 600;
         }
+
         .controls {
             display: flex;
             gap: 16px;
             justify-content: center;
             flex-wrap: wrap;
+            margin-bottom: 40px;
         }
+
         button {
             font-size: 1rem;
             font-weight: 700;
@@ -80,41 +156,55 @@
             cursor: pointer;
             transition: all 0.3s ease;
         }
-        .btn-primary {
-            background: linear-gradient(135deg, #00f2ff, #0088ff);
-            color: #000;
-            box-shadow: 0 0 25px rgba(0, 242, 255, 0.4);
+
+        .btn-next {
+            background: linear-gradient(135deg, #ff00ff, #8800ff);
+            color: #fff;
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.4);
         }
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 35px rgba(0, 242, 255, 0.6);
-        }
-        .btn-secondary {
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 0 35px rgba(255, 0, 255, 0.6); }
+
+        .btn-pause {
             background: rgba(255, 255, 255, 0.1);
             color: #fff;
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.2);
+        .btn-pause:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .queue {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .queue-title {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        .queue-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .queue-item {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .queue-item .num {
+            color: #00f2ff;
+            font-weight: 800;
         }
     </style>
 </head>
-<body>
-    <div class="admin-card">
-        <span class="badge">ROOM ADMIN</span>
-        <h1>CONTROL PANEL</h1>
-        <div class="room-code" id="roomCode">--</div>
-        <p>You are the admin of this karaoke room.<br>Manage the session and control the music.</p>
-        <div class="controls">
-            <button class="btn-primary">START SESSION</button>
-            <button class="btn-secondary">END ROOM</button>
-        </div>
-    </div>
-
-    <script>
-        const params = new URLSearchParams(window.location.search);
-        const roomCode = params.get('room');
-        document.getElementById('roomCode').textContent = roomCode;
-    </script>
+<body><script>location.replace('/page/player.html'+location.search);</script>
 </body>
 </html>

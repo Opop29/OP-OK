@@ -64,29 +64,6 @@
         }
     </style>
 </head>
-<body>
-    <div class="join-card">
-        <div class="loader"></div>
-        <h1>JOINING ROOM</h1>
-        <div class="room-code" id="roomCode">--</div>
-        <p>Checking room access...</p>
-    </div>
-
-    <script>
-        const params = new URLSearchParams(window.location.search);
-        const roomCode = params.get('room');
-        document.getElementById('roomCode').textContent = roomCode;
-
-        const adminStatus = localStorage.getItem('opok_admin');
-
-        setTimeout(() => {
-            if (adminStatus === 'none' || adminStatus === null) {
-                localStorage.setItem('opok_admin', 'admin');
-                window.location.href = './room-admin.html?room=' + roomCode;
-            } else {
-                window.location.href = './room-members.html?room=' + roomCode;
-            }
-        }, 1500);
-    </script>
+<body><script>location.replace('/page/join-new.html'+location.search);</script>
 </body>
 </html>
