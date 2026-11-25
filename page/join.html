@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joining Room - OP-OK</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow-x: hidden; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #050505;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+        .join-card {
+            background: rgba(10, 10, 15, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.2);
+        }
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #00f2ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .room-code {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: #ff00ff;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+        p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 242, 255, 0.3);
+            border-top: 3px solid #00f2ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="join-card">
+        <div class="loader"></div>
+        <h1>JOINING ROOM</h1>
+        <div class="room-code" id="roomCode">--</div>
+        <p>Checking room access...</p>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const roomCode = params.get('room');
+        document.getElementById('roomCode').textContent = roomCode;
+
+        const adminStatus = localStorage.getItem('opok_admin');
+
+        setTimeout(() => {
+            if (adminStatus === 'none' || adminStatus === null) {
+                localStorage.setItem('opok_admin', 'admin');
+                window.location.href = './room-admin.html?room=' + roomCode;
+            } else {
+                window.location.href = './room-members.html?room=' + roomCode;
+            }
+        }, 1500);
+    </script>
+</body>
+</html>
