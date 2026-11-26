@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const socket = io();
+  const socket = window.io ? io() : { on() {}, emit() {}, connect() {} };
   const sessionId = getSessionId();
   const qs = new URLSearchParams(location.search);
   const roomCode = (qs.get('room') || localStorage.getItem('opok_room') || '').toUpperCase();
