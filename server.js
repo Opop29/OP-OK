@@ -4,6 +4,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const fs = require('fs');
 const path = require('path');
+const { loadRooms, saveRoom } = require('./lib/supabase-store');
 
 const app = express();
 const server = http.createServer(app);
@@ -15,11 +16,34 @@ app.use(express.json());
 app.use(express.static(__dirname));
 
 let rooms = {};
-try { rooms = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch { rooms = {}; }
 let saveTimer;
+
+async function initializeRooms() {
+  try {
+    const databaseRooms = await loadRooms();
+    if (databaseRooms) {
+      rooms = databaseRooms;
+      console.log(`Loaded ${Object.keys(rooms).length} room(s) from Supabase.`);
+      return;
+    }
+  } catch (error) {
+    console.error('Unable to load rooms from Supabase:', error.message);
+  }
+
+  try { rooms = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); }
+  catch { rooms = {}; }
+}
+
 function persist() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => fs.writeFile(DATA_FILE, JSON.stringify(rooms, null, 2), () => {}), 50);
+  saveTimer = setTimeout(async () => {
+    await fs.promises.writeFile(DATA_FILE, JSON.stringify(rooms, null, 2)).catch(() => {});
+
+    for (const room of Object.values(rooms)) {
+      try { await saveRoom(room); }
+      catch (error) { console.error(`Unable to save room ${room.code}:`, error.message); }
+    }
+  }, 50);
 }
 
 function now() { return new Date().toISOString(); }
@@ -317,4 +341,15 @@ io.on('connection', socket => {
 });
 
 app.use((req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-server.listen(PORT, () => console.log(`OP-OK karaoke is running at http://localhost:${PORT}`));
+
+async function start() {
+  await initializeRooms();
+  server.listen(PORT, () => {
+    console.log(`OP-OK karaoke is running at http://localhost:${PORT}`);
+  });
+}
+
+start().catch(error => {
+  console.error('Unable to start OP-OK:', error);
+  process.exit(1);
+});
