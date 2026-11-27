@@ -1,4 +1,10 @@
 require('dotenv').config();
+
+// Support both direct project URLs and accidentally supplied REST URLs.
+process.env.SUPABASE_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '')
+  .trim()
+  .replace(/\/rest\/v1\/?$/, '');
+
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -104,7 +110,7 @@ function requireAdmin(socket, room) {
   return true;
 }
 
-app.post('/api/rooms', (req, res) => {
+app.post('/api/rooms', async (req, res) => {
   const sessionId = String(req.body.sessionId || '').trim();
   const nickname = cleanNickname(req.body.nickname || 'Host');
   if (!sessionId) return res.status(400).json({ error: 'A session ID is required.' });
@@ -126,8 +132,17 @@ app.post('/api/rooms', (req, res) => {
     playedIds: [],
     playback: { currentSongId: null, playbackStatus: 'idle', startedAt: null, updatedAt: now() }
   };
+
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try { await saveRoom(room); }
+    catch (error) {
+      console.error('Unable to create room in Supabase:', error.message);
+      return res.status(502).json({ error: 'Unable to save the room in Supabase. Check the server key and project URL.' });
+    }
+  }
+
   rooms[roomCode] = room;
-  persist();
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) persist();
   res.json({ room: publicRoom(room), isAdmin: true });
 });
 
